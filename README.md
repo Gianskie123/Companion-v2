@@ -1,11 +1,23 @@
-<div align="center">
+# Companion — Privacy & Safe GenAI Prototype Notes
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Companion is a phone-first campus event assistant prototype built with **React**, **TypeScript**, **Tailwind CSS**, **Express**, and **@google/genai**, designed to **Philippine Data Privacy Act of 2012 (RA 10173)** principles: transparency, legitimate purpose, and proportionality.
 
-  <h1>Built with AI Studio</h2>
+> **Prototype Disclaimer:** Data in this demo is stored in browser `localStorage` with synthetic accounts (`@example.edu`, `DEMO-2027-XXXX`). Do **not** enter real personal data.
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## What Must Move Server-Side in Production
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+1. **Authentication & Authorization (`src/lib/dataAccess.ts`)**
+   - In production, replace `src/lib/db.ts` (`localStorage`) with a server-side database (e.g., PostgreSQL or Firestore) with authenticated sessions (HTTP-only cookies / JWT) and row-level security.
+   - Re-verify caller role, committee ownership, check-in status, and `overallHeadOnly` restrictions on the server for every API request.
 
-</div>
+2. **Server-Side AI Proxy (`server.ts` → `/api/assistant/triage`)**
+   - Keep `GEMINI_API_KEY` strictly server-side (`process.env.GEMINI_API_KEY`).
+   - Run PII redaction, message length caps (500 chars), rate limiting, and prompt-injection delimiters server-side before forwarding to Gemini.
+   - Keep `store: false` on Gemini calls and log **metadata only** (timestamp, status code, latency) — never user chat messages, PII, or safety report content.
+
+3. **Audit Log & Retention Jobs**
+   - Write immutable metadata-only audit entries (`WHO / WHAT / WHICH / WHEN`) in server storage.
+   - Schedule `runRetentionPurge` as a daily cron job (chat 30 days, tickets 90 days, check-ins & docs 1 year, safety reports de-identified, audit log 1 year).
+
+4. **Verifiable Document & QR Signing**
+   - Replace the demo signing key with a server-held secret HMAC key stored in environment secrets.

@@ -1,0 +1,10 @@
+{
+  "name": "Remix Companion",
+  "description": "Phone-first campus event assistant with grounded chat triage, QR check-in, incident escalation, guest relations, approvals, and printable documents.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
